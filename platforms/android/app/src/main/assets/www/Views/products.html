@@ -1,0 +1,721 @@
+<link rel="stylesheet" href="/www/Public/css/tailstyle.css">
+<div id="products-view" class="flex flex-col w-[90%] gap-10 m-auto mt-10">  <!-- Div principal utilizo el 90% de la pantalla -->
+
+    <div class="flex gap-2 view-back"> <!-- Div para el botón de regresar a la pestaña anterior -->
+        <button><img src="Public/assets/bx-arrow-back.svg" alt=""></button>
+        <h3 class="font-bold">Atrás</h3>
+    </div>
+
+    <div class="w-[85%] m-auto flex flex-col gap-6">
+        <div class="flex gap-5 justify-between items-end">
+            <div class="gap-1 flex flex-col">
+                <h3 class="text-fc2 font-bold text-3xl">Productos</h3>
+                <div class="flex-grow border-t border-fc3"></div>
+            </div>
+            <div>
+                <button class="font-bold text-[#888888]" id="add-products-button">Añadir Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="products-container" class="w-[90%] m-auto flex flex-col gap-4 overflow-y-auto mb-20">  <!-- Contenedor principal de producto -->
+        <!-- Aquí se mostrarán los productos -->
+    </div>
+</div>
+
+<div id="details-container" class="flex flex-col w-[90%] gap-10 m-auto mt-10 hidden mb-10"> <!-- Div principal utilizo el 90% de la pantalla -->
+    <div class="flex gap-2 view-back">
+        <button id="back-button"><img src="Public/assets/bx-arrow-back.svg" alt=""></button>
+        <h3 class="font-bold">Atrás</h3>
+    </div>
+
+    <div class="w-[85%] m-auto flex flex-col gap-7">
+        <div class="flex gap-5 justify-between items-end">
+            <div class="gap-1 flex flex-col">
+                <h3 class="text-fc2 font-bold text-3xl">Detalles</h3>
+                <div class="flex-grow border-t border-fc3"></div>
+            </div>
+        </div>
+
+        <div class="bg-[#EEF2FF] p-4 rounded-md flex flex-col gap-2">   
+            <img id="product-image" class="rounded-md object-cover flex justify-center items-center max-h-36 w-full"> 
+            
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 id="product-title" class="font-semibold"></h1>
+                    <p id="product-quantity" class="text-sm"></p>
+                </div>
+                <div class="flex gap-2 items-center">
+                    <img src="Public/assets/calendar-month.svg" alt="">
+                    <p id="product-date" class="text-[#757575] text-sm"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <h2 id="product-name" class="font-bold text-lg"></h2>
+            <p id="product-description" class="text-sm"></p>
+        </div>
+     
+        <div class="flex flex-col gap-3">
+            <div id="map-container" style="height: 150px; width: 100%;">
+                <div id="map" style="height: 100%;" class="rounded-md"></div>
+            </div>
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="font-semibold" id="city-state">Ubicación</h2>
+                    <p class="text-sm" id="location-address"></p>
+                </div>
+                <button id="view-map-button" class="px-3 py-1 bg-fc3 rounded-md text-white font-semibold">Ver en Mapa</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="add-products-modal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden gap-4">
+    <div class="bg-white w-11/12 py-5 rounded-lg flex gap-6 flex-col">
+        <div class="w-11/12 m-auto flex justify-center items-center">
+            <div class="justify-start flex relative">
+                <button id="close-modal"><img src="Public/assets/bx-arrow-back.svg" alt=""></button>
+            </div>
+            <div class="flex justify-center w-[80%]">
+                <h2 class="text-fc2 font-bold text-3xl text-center">Añadir Producto</h2>
+            </div>
+        </div>
+
+        <form id="product-form" class="w-10/12 m-auto gap-3 flex flex-col">
+            <input class="w-full p-2 bg-[#EEF2FF] rounded-md focus:outline-none" type="text" placeholder="Nombre del Producto" id="itemName">
+            <input class="w-full p-2 bg-[#EEF2FF] rounded-md focus:outline-none" type="text" placeholder="Descripción" id="description">
+            <div class="flex gap-4">
+                <input type="text" id="dateInput" class="rounded-md p-2 w-[50%] bg-[#EEF2FF] focus:outline-none" placeholder="Fecha" onfocus="(this.type='date')" onblur="(this.type='text')"/>   
+                <input class="flex w-[50%] p-2 bg-[#EEF2FF] rounded-md focus:outline-none" type="number" placeholder="Cantidad" id="quantity"> 
+            </div>
+
+            <div class="flex gap-2 ">
+                <input class="w-full px-2 bg-[#EEF2FF] rounded-md focus:outline-none" type="text" placeholder="Location" id="location" readonly>
+                <button type="button" id="getCoordinatesBtn"  onclick="obtenerGeolocalizacion()"  class="bg-fc2 text-white px-4 text-s rounded-md">Obtener Coordenadas</button>
+            </div>
+            
+
+            <div class="h-48 w-full flex justify-center items-center bg-[#EEF2FF] rounded-md">
+                <input type="file" id="image" accept="image/*" capture="camera" class="opacity-0 w-full h-full z-50" onchange="mostrarImagen(this)">
+                <img class="absolute w-40" src="Public/assets/bx-image.svg" alt="">
+            </div>
+            <div class="w-full">
+                <button type="submit" class="w-full rounded-md bg-fc3 text-white p-3 font-extrabold text-xl">Añadir Producto</button>
+            </div>
+        </form>
+        
+    </div>
+</div>
+
+<div id="qr-modal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 hidden gap-4 ">
+    <div class="bg-white w-11/12 py-5 rounded-lg flex gap-6 flex-col">
+        <div class="w-11/12 m-auto flex justify-center items-center">
+            <div class="justify-start flex relative">
+                <button id="close-qr-modal"><img src="Public/assets/bx-arrow-back.svg" alt=""></button>
+            </div>
+            <div class="flex justify-center w-[80%]">
+                <h2 class="text-fc2 font-bold text-3xl text-center">Tu Código QR</h2>
+            </div>
+        </div>
+        <div class="qr-code-container flex justify-center items-center">
+        </div>
+        <div class="w-11/12 m-auto">
+            <button id="save-qr-btn" class="w-full rounded-md bg-fc3 text-white p-3 font-extrabold text-xl">Guardar QR</button>
+        </div>
+    </div>
+</div>
+
+<script>  /* partial de nav bar y boton back*/
+        document.getElementById('add-products-button').addEventListener('click', function() {
+            document.getElementById('add-products-modal').classList.remove('hidden');
+            hideNavBar();
+        });
+
+        document.getElementById('close-modal').addEventListener('click', function() {
+            document.getElementById('add-products-modal').classList.add('hidden');
+            showNavBar();
+        });
+
+
+    document.querySelector('.view-back').addEventListener('click',function(){
+        loadPartialView('home-inventory',document.querySelector('.init'), false);
+    })
+</script>
+
+<script>
+    function obtenerGeolocalizacion() {
+        Swal.fire({
+            title: 'Obteniendo Ubicación...',
+            width: '280px',
+            color: '#000',
+            customClass: {
+                title: 'text-2xl',
+                loader: 'border-y-[#6A5ACD] border-x-transparent'
+            },
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        const alertTimeout = setTimeout(() => {
+            Swal.close();
+        }, 4000);
+
+        const options = {
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0
+        };
+
+        navigator.geolocation.getCurrentPosition(onSuccess, onError, options);
+        
+        function onSuccess(position) {
+            const latitude = position.coords.latitude;
+            const longitude = position.coords.longitude;
+
+            const locationInput = document.getElementById('location');
+            locationInput.value = `${latitude},${longitude}`;
+
+            Swal.close();
+
+            Swal.fire({
+                icon: 'success',
+                iconColor: '#6A5ACD',
+                title: 'Ubicación obtenida correctamente',
+                showConfirmButton: false,
+                width: '300px',
+                timer: 1500,
+                customClass: {
+                    title: 'text-2xl',
+                },
+            });
+        }
+
+        function onError(error) {
+            Swal.fire({
+                icon: 'error',
+                iconColor: '#6A5ACD',
+                title: 'Oops...',
+                text: 'Error al obtener la geolocalización',
+                width: '300px',
+                padding: '10px 0px',
+                customClass: {
+                    title: 'text-2xl',
+                    text: 'text-md'
+                }
+            });
+
+            Swal.close();
+        }
+    }
+
+ 
+    let qrCodeUrl = ''; 
+
+document.getElementById('product-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const user = auth.currentUser;
+
+    if (user) {
+        const itemName = document.getElementById('itemName').value;
+        const description = document.getElementById('description').value;
+        const date = document.getElementById('dateInput').value;
+        const quantity = document.getElementById('quantity').value;
+        const location = document.getElementById('location').value;
+        const imageFile = document.getElementById('image').files[0];
+
+        if (!itemName || !description || !date || !quantity || !location || !imageFile) {
+            Swal.fire({
+                icon: 'error',
+                iconColor: '#6A5ACD',
+                title: 'Oops...',
+                text: 'Necesitas llenar todos los campos!',
+                width: '300px',
+                customClass: {
+                    title: 'text-2xl',
+                    text: 'text-md'
+                }
+            });
+            return;
+        }
+
+        const uploadingAlert = Swal.fire({
+            title: 'Subiendo Imagen...',
+            width: '280px',
+            color: '#000',
+            customClass: {
+                title: 'text-2xl',
+                loader: 'border-y-[#6A5ACD] border-x-transparent'
+            },
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        let imageUrl = "";
+        try {
+            const storageRef = firebase.storage().ref();
+            const imageRef = storageRef.child('images/' + imageFile.name);
+            await imageRef.put(imageFile);
+            imageUrl = await imageRef.getDownloadURL();
+        } catch (error) {
+            console.error("Error uploading image:", error);
+            Swal.fire({
+                icon: 'error',
+                iconColor: '#6A5ACD',
+                title: 'Oops...',
+                text: 'Error subiendo la imagen',
+                width: '300px',
+                customClass: {
+                    title: 'text-2xl',
+                    text: 'text-md'
+                }
+            });
+            return;
+        }
+
+        try {
+            const productRef = await db.collection('Usuarios').doc(user.uid).collection('Products').add({
+                itemName,
+                description,
+                date,
+                quantity,
+                location,
+                image: imageUrl,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            const productId = productRef.id;
+
+            const qrText = JSON.stringify({
+                itemName,
+                date,
+                quantity,
+                location
+            });
+
+            QRCode.toDataURL(qrText, async function (err, url) {
+                if (err) {
+                    console.error(err);
+                    Swal.fire({
+                        icon: 'error',
+                        iconColor: '#6A5ACD',
+                        title: 'Oops...',
+                        text: 'Error generando código QR',
+                        width: '300px',
+                        customClass: {
+                            title: 'text-2xl',
+                            text: 'text-md'
+                        }
+                    });
+                    return;
+                }
+
+                const qrCodeRef = firebase.storage().ref().child('qr_codes/' + productId + '.png');
+                await qrCodeRef.putString(url.split(',')[1], 'base64', { contentType: 'image/png' });
+                qrCodeUrl = await qrCodeRef.getDownloadURL(); // Guardar la URL del código QR
+
+                await productRef.update({ qrCodeUrl: qrCodeUrl });
+
+                Swal.close();
+
+                document.getElementById('product-form').classList.add('hidden');
+                const qrCodeContainer = document.querySelector('.qr-code-container');
+                qrCodeContainer.innerHTML = `<img src="${url}">`;
+                document.getElementById('qr-modal').classList.remove('hidden');
+
+                document.getElementById('product-form').reset();
+
+                showProducts();
+            });
+        } catch (error) {
+            console.error("Error adding product:", error);
+            Swal.fire({
+                icon: 'error',
+                iconColor: '#6A5ACD',
+                title: 'Oops...',
+                text: 'Error añadiendo producto',
+                width: '300px',
+                customClass: {
+                    title: 'text-2xl',
+                    text: 'text-md'
+                }
+            });
+        }
+    } else {
+        console.log('No user is signed in');
+    }
+});
+
+document.getElementById('close-qr-modal').addEventListener('click', function () {
+    document.getElementById('qr-modal').classList.add('hidden');
+    document.getElementById('product-form').classList.remove('hidden');
+    document.getElementById('add-products-modal').classList.add('hidden');
+
+    showNavBar();
+});
+
+
+document.getElementById('save-qr-btn').addEventListener('click', function () {
+    const qrCodeImg = document.querySelector('.qr-code-container img');
+    
+    if (qrCodeImg) {
+        const link = document.createElement('a');
+        link.href = qrCodeImg.src;
+        link.download = 'codigo-qr.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } else {
+        Swal.fire({
+            icon: 'error',
+            iconColor: '#6A5ACD',
+            title: 'Oops...',
+            text: 'No se ha encontrado ningún código QR para guardar',
+            width: '300px',
+            customClass: {
+                title: 'text-2xl',
+                text: 'text-md'
+            }
+        });
+    }
+});
+
+document.getElementById('close-qr-modal').addEventListener('click', function () {
+    document.getElementById('qr-modal').classList.add('hidden');
+    document.getElementById('product-form').classList.remove('hidden');
+    document.getElementById('add-products-modal').classList.add('hidden');
+
+    showNavBar();
+});
+    
+
+</script>
+
+<script> 
+function initializeMap() {
+    const mapElement = document.getElementById('map');
+    if (mapElement._leaflet_id) {
+        map.remove(); 
+    }
+    
+    map = L.map(mapElement).setView([0, 0], 18);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    }).addTo(map);
+}
+
+function showMap(coordinates, city, state) {
+    initializeMap(); 
+
+    L.marker(coordinates).addTo(map)
+        .bindPopup(`<b>${city}</b><br>${state}`)
+        .openPopup();
+
+    map.setView(coordinates, 18);
+}
+
+function showProductDetails(productId, productData) {
+    const productsView = document.getElementById('products-view');
+    const detailsContainer = document.getElementById('details-container');
+    const navBar = document.getElementById('navBar');
+    const mapContainer = document.getElementById('map');
+    const cityStateElement = document.getElementById('city-state');
+    const cityStateParagraph = document.querySelector('#city-state + p');
+    let viewMapButton = document.getElementById('view-map-button');
+
+
+    productsView.classList.add('hidden');
+    detailsContainer.classList.remove('hidden');
+    hideNavBar();
+
+    document.getElementById('product-image').src = productData.image;
+    document.getElementById('product-title').textContent = productData.itemName;
+    document.getElementById('product-quantity').textContent = `Cantidad: ${productData.quantity}`;
+    document.getElementById('product-date').textContent = productData.date;
+    document.getElementById('product-name').textContent = productData.itemName;
+    document.getElementById('product-description').textContent = productData.description;
+    
+
+    const [latitude, longitude] = productData.location.split(',').map(coord => parseFloat(coord.trim()));
+
+    if (mapContainer._leaflet_id) {
+        mapContainer._leaflet_id = null; 
+        mapContainer.innerHTML = '';
+    }
+
+    const map = L.map(mapContainer).setView([latitude, longitude], 18);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    }).addTo(map);
+
+    L.marker([latitude, longitude]).addTo(map);
+
+    function getCityState(lat, lon) {
+        const nominatimURL = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1`;
+
+        fetch(nominatimURL)
+            .then(response => response.json())
+            .then(data => {
+                const address = data.address || {};
+                const city = address.city || address.town || address.village || 'Desconocida';
+                const state = address.state || 'Desconocido';
+                cityStateElement.textContent = `Ubicación:`;
+                cityStateParagraph.textContent = `${city}, ${state}`;
+
+
+            })
+            .catch(error => {
+                console.error('Error fetching location:', error);
+                cityStateElement.textContent = 'Ubicación: Desconocida';
+                cityStateParagraph.textContent = 'Desconocido';
+            });
+    }
+
+    getCityState(latitude, longitude);
+
+
+    viewMapButton.replaceWith(viewMapButton.cloneNode(true));
+    viewMapButton = document.getElementById('view-map-button');
+
+    viewMapButton.addEventListener('click', function() {
+        const googleMapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+        window.open(googleMapsUrl, '_blank');
+    });
+}
+
+function showProductsView() {
+    const productsView = document.getElementById('products-view');
+    const detailsContainer = document.getElementById('details-container');
+
+    productsView.classList.remove('hidden');
+    detailsContainer.classList.add('hidden');
+}
+
+document.getElementById('back-button').addEventListener('click', () => {
+    showProductsView();
+    showNavBar(); 
+
+
+});
+
+function showProducts() {
+    const user = auth.currentUser;
+
+    if (user) {
+        const productsContainer = document.getElementById('products-container');
+        const detailsContainer = document.getElementById('details-container');
+        const productsView = document.getElementById('products-view');
+        const navBar = document.getElementById('navBar');
+
+        const unsubscribe = db.collection('Usuarios').doc(user.uid).collection('Products').onSnapshot(snapshot => {
+            productsContainer.innerHTML = ""; 
+            snapshot.forEach(doc => {
+                const productData = doc.data();
+                const productId = doc.id; 
+                const productName = productData.itemName;
+                const productImage = productData.image;
+                let productQuantity = productData.quantity;
+
+                const productCard = document.createElement('div');
+                productCard.classList.add('w-full', 'bg-[#eef2ff]', 'flex', 'p-2', 'rounded-xl');
+                productCard.setAttribute('data-product-id', productId); 
+                productCard.innerHTML = `
+                    <div class="bg-white rounded-2xl items-center flex w-1/4">
+                        <img src="${productImage}" alt="${productName}" srcset="">
+                    </div>
+                    <div class="p-2 gap-2 flex flex-col w-1/2">
+                        <h2 class="text-[#333333] font-medium">${productName}</h2>
+                        <p class="text-[#757575] text-xs">Qty: ${productQuantity}</p>
+                    </div>
+                    <div class="flex flex-col gap-4 w-1/4">
+                        <div class="flex justify-end gap-2">
+                            <button class="qr-product" data-product-id="${productId}"><img class="w-7" src="Public/assets/qr-code.svg"></button>
+                            <button class="delete-product" data-product-id="${productId}"><img class="w-7" src="Public/assets/bx-x.svg"></button>
+                        </div>
+                        <div class="flex items-center justify-center gap-1">
+                            <button class="increment-quantity" data-product-id="${productId}"><img src="Public/assets/bxs-plus-square.svg"></button>
+                            <span>${productQuantity}</span>
+                            <button class="decrement-quantity" data-product-id="${productId}"><img src="Public/assets/bxs-minus-square.svg"></button>
+                        </div>
+                    </div>
+                `;
+
+                productsContainer.appendChild(productCard);
+
+                productCard.addEventListener('click', () => {
+                    showProductDetails(productId, productData);
+                });
+            });
+
+            const deleteButtons = document.querySelectorAll('.delete-product');
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', async (event) => {
+                    event.stopPropagation();
+                    const productId = button.getAttribute('data-product-id');
+                    Swal.fire({
+                        title: '¿Estás seguro?',
+                        text: "¡No podrás revertir esto!",
+                        icon: 'warning',
+                        iconColor: '#6A5ACD',
+                        width: '300px',
+                        showCancelButton: true,
+                        confirmButtonColor: '#6A5ACD',
+                        cancelButtonColor: '#333333',
+                        confirmButtonText: 'Borrar',
+                        cancelButtonText: 'Cancelar',
+                        customClass: {
+                            title: 'text-2xl',
+                            text: 'text-md'
+                        }
+                    }).then(async (result) => {
+                        if (result.isConfirmed) {
+                            await db.collection('Usuarios').doc(user.uid).collection('Products').doc(productId).delete();
+                            const productCard = document.querySelector(`[data-product-id="${productId}"]`);
+                            if (productCard) {
+                                productCard.remove();
+                            }
+                        }
+                    });
+                });
+            });
+
+            const incrementButtons = document.querySelectorAll('.increment-quantity');
+            incrementButtons.forEach(button => {
+                button.addEventListener('click', async (event) => {
+                    event.stopPropagation(); 
+                    const productId = button.getAttribute('data-product-id');
+                    const productRef = db.collection('Usuarios').doc(user.uid).collection('Products').doc(productId);
+
+                    await db.runTransaction(async (transaction) => {
+                        const doc = await transaction.get(productRef);
+                        if (!doc.exists) {
+                            throw "Document does not exist!";
+                        }
+
+                        let currentQuantity = parseInt(doc.data().quantity); 
+                        const newQuantity = currentQuantity + 1;
+                        transaction.update(productRef, { quantity: newQuantity });
+                    });
+                });
+            });
+
+            const decrementButtons = document.querySelectorAll('.decrement-quantity');
+            decrementButtons.forEach(button => {
+                button.addEventListener('click', async (event) => {
+                    event.stopPropagation(); 
+                    const productId = button.getAttribute('data-product-id');
+                    const productRef = db.collection('Usuarios').doc(user.uid).collection('Products').doc(productId);
+
+                    await db.runTransaction(async (transaction) => {
+                        const doc = await transaction.get(productRef);
+                        if (!doc.exists) {
+                            throw "Document does not exist!";
+                        }
+
+                        let currentQuantity = parseInt(doc.data().quantity); 
+                        if (currentQuantity > 1) {
+                            const newQuantity = currentQuantity - 1;
+                            transaction.update(productRef, { quantity: newQuantity });
+                        } else {
+                            Swal.fire({
+                                icon: 'warning',
+                                iconColor: '#6A5ACD',
+                                title: 'Oops...',
+                                text: 'La cantidad no puede ser menor que 1!',
+                                showConfirmButton: false,
+                                width:'300px',
+                                customClass:{
+                                    title: 'text-2xl',
+                                    text: 'text-md'
+                                },
+                                timer: 1500
+                            });
+                        }
+                    });
+                });
+            });
+
+            const qrButtons = document.querySelectorAll('.qr-product');
+            qrButtons.forEach(button => {
+                button.addEventListener('click', async (event) => {
+                    event.stopPropagation(); 
+                    const productId = button.getAttribute('data-product-id');
+                    const productRef = db.collection('Usuarios').doc(user.uid).collection('Products').doc(productId);
+                    
+                    try {
+                        const doc = await productRef.get();
+                        if (!doc.exists) {
+                            throw "Document does not exist!";
+                        }
+
+                        const productData = doc.data();
+                        const qrText = JSON.stringify({
+                            itemName: productData.itemName,
+                            date: productData.date,
+                            quantity: productData.quantity,
+                            location: productData.location
+                        });
+
+                        const qrCodeUrl = await QRCode.toDataURL(qrText);
+
+                        Swal.fire({
+                            title: 'Código QR',
+                            text: 'Aquí está el código QR generado para este producto',
+                            imageUrl: qrCodeUrl,
+                            imageAlt: 'Código QR',
+                            width: '300px',
+                            showConfirmButton: true,
+                            confirmButtonText: 'Descargar',
+                            customClass: {
+                                title: 'text-2xl',
+                                text: 'text-md'
+                            }
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                const link = document.createElement('a');
+                                link.href = qrCodeUrl;
+                                link.download = 'codigo-qr.png';
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            }
+                        });
+                        
+                    } catch (error) {
+                        console.error("Error generating QR code:", error);
+                        Swal.fire({
+                            icon: 'error',
+                            iconColor: '#6A5ACD',
+                            title: 'Oops...',
+                            text: 'Error generando código QR',
+                            width: '300px',
+                            customClass: {
+                                title: 'text-2xl',
+                                text: 'text-md'
+                            }
+                        });
+                    }
+                });
+            });
+        });
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === 'hidden') {
+                unsubscribe(); 
+            }
+        });
+
+    } else {
+        console.log('No user is signed in');
+    }
+}
+
+
+
+showProducts();
+</script>
+

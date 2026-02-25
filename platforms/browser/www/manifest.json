@@ -1,0 +1,17 @@
+{
+  "background_color": "#FFF",
+  "display": "standalone",
+  "name": "InventoryApp",
+  "short_name": "InventoryApp",
+  "version": "io.cordova.hellocordova",
+  "description": "InventoryApp Sample",
+  "author": "Roberto Pérez",
+  "icons": [
+    {
+      "src": "www/Public/assets/QR_code_for_mobile_English_Wikipedia.svg.png",
+      "type": "image/png",
+      "sizes": "57x57"
+    }
+  ],
+  "start_url": "index.html"
+}

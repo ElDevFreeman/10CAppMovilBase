@@ -1,0 +1,44 @@
+{
+  "name": "io.cordova.hellocordova",
+  "displayName": "InventoryApp",
+  "version": "1.0.0",
+  "description": "A sample Apache Cordova application that responds to the deviceready event.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "taildev": "npx tailwindcss -i ./www/Public/css/tailwind.css -o ./www/Public/css/tailstyle.css --watch"
+  },
+  "keywords": [
+    "ecosystem:cordova"
+  ],
+  "author": "Apache Cordova Team",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "cordova-android": "^13.0.0",
+    "cordova-browser": "^7.0.0",
+    "cordova-plugin-camera": "^7.0.0",
+    "cordova-plugin-cdvnavbar": "^2.5.0",
+    "cordova-plugin-geolocation": "^5.0.0",
+    "cordova-plugin-splashscreen": "^6.0.1",
+    "phonegap-plugin-barcodescanner": "^8.1.0",
+    "tailwindcss": "^3.4.3"
+  },
+  "cordova": {
+    "platforms": [
+      "browser",
+      "android"
+    ],
+    "plugins": {
+      "cordova-plugin-splashscreen": {},
+      "cordova-plugin-geolocation": {
+        "GPS_REQUIRED": "true"
+      },
+      "cordova-plugin-camera": {
+        "ANDROIDX_CORE_VERSION": "1.6.+"
+      },
+      "phonegap-plugin-barcodescanner": {
+        "ANDROID_SUPPORT_V4_VERSION": "27.+"
+      }
+    }
+  }
+}

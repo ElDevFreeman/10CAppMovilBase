@@ -1,0 +1,161 @@
+<div class="flex flex-col w-[90%] gap-10 m-auto mt-10">
+    <div class="flex gap-2 view-back">
+        <button><img src="Public/assets/bx-arrow-back.svg" class="" alt="" srcset=""></button>
+        <h3 class="font-bold">Back</h3>
+    </div>
+
+    <div class="flex flex-col gap-5 w-[85%] m-auto">
+        <div class="flex flex-col gap-10">
+            <h2 class="font-bold text-4xl text-fc2">Create Account</h2>
+            <p class="text-[#888888] text-lg">Join us today! Sign up to start managing your inventory</p>
+
+            <form id="register-form" class="flex flex-col gap-5 m-0" onsubmit="registerUser(event)">
+                <input type="text" id="full-name" placeholder="Full name" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none">
+                <input type="email" id="email" placeholder="Email Address" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none">
+                <input type="password" id="password" placeholder="Password" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none">
+                <input type="password" id="confirm-password" placeholder="Confirm Password" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none">
+                <button type="submit" id="sign-up-button" class="w-full rounded-md bg-fc3 text-white p-3 font-extrabold">Sign Up</button>
+            </form>
+        </div>
+
+        <div class="flex flex-col gap-7">
+            <div class="flex justify-center flex-col gap-4">
+                <div class="flex justify-center gap-2 items-center">
+                    <span class="text-gray-600 font-semibold">Already have an account?</span>
+                    <button class="text-fc2 font-medium view-log-in">Log In</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function registerUser(event) {
+        event.preventDefault();
+
+        const fullName = document.getElementById('full-name').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirm-password').value;
+
+        if (!validateEmail(email)) {
+            Swal.fire({
+                icon: 'error',
+                iconColor: '#333333',
+                title: 'Error al registrar usuario',
+                width: '300px',
+                text: 'Por favor, ingrese un correo electrónico válido.',
+                customClass: {
+                    title: 'text-2xl',
+                    text:'text-md',
+                }
+            });
+            return;
+        }
+
+        if (password.length < 6) {
+            Swal.fire({
+                icon: 'error',
+                iconColor: '#333333',
+                width: '300px',
+                title: 'Error al registrar usuario',
+                text: 'La contraseña debe tener al menos 6 caracteres.',
+                customClass: {
+                    title: 'text-2xl',
+                    text:'text-md',
+                }
+            });
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            Swal.fire({
+                icon: 'error',
+                iconColor: '#333333',
+                width: '300px',
+                title: 'Error al registrar usuario',
+                text: 'Las contraseñas no coinciden.',
+                customClass: {
+                    title: 'text-2xl',
+                    text:'text-md',
+                }
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Cargando..',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            width:'280px',
+            customClass: {
+                title: 'text-2xl',
+                loader: 'border-y-[#6A5ACD] border-x-transparent'
+            },
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        firebase.auth().createUserWithEmailAndPassword(email, password)
+            .then((userCredential) => {
+                const user = userCredential.user;
+                return db.collection('Usuarios').doc(user.uid).set({
+                    fullName: fullName,
+                    email: email,
+                });
+            })
+            .then(() => {
+                Swal.fire({
+                    icon: 'success',
+                    iconColor:'#6A5ACD',
+                    width: '300px',
+                    title: 'Registro exitoso',
+                    timer: 2000,
+                    showConfirmButton: false,
+                    customClass: {
+                       title: 'text-2xl',
+                       text: 'text-md'
+                    }
+                }).then(() => {
+                    loadPartialView('home-inventory', document.querySelector('.init'), false);
+                });
+            })
+            .catch((error) => {
+                let errorMessage = error.message;
+
+                if (errorMessage.includes('auth/email-already-in-use')) {
+                    errorMessage = 'El correo electrónico ya está en uso.';
+                } else if (errorMessage.includes('auth/weak-password')) {
+                    errorMessage = 'La contraseña debe tener al menos 6 caracteres.';
+                } else if (errorMessage.includes('auth/invalid-email')) {
+                    errorMessage = 'Por favor, ingrese un correo electrónico válido.';
+                }
+
+                Swal.fire({
+                    icon: 'error',
+                    iconColor: '#333333',
+                    title: 'Error al registrar usuario',
+                    width: '300px',
+                    text: errorMessage,
+                    customClass: {
+                        title: 'text-2xl',
+                        text: 'text-md'
+                    }
+                });
+            });
+    }
+
+    function validateEmail(email) {
+        const re = /\S+@\S+\.\S+/;
+        return re.test(email);
+    }
+
+    document.querySelector('.view-back').addEventListener('click', function() {
+        loadPartialView('home-app', document.querySelector('.init'), false);
+    });
+
+    document.querySelector('.view-log-in').addEventListener('click', function() {
+        loadPartialView('log-in', document.querySelector('.init'), false);
+    });
+</script>

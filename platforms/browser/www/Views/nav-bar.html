@@ -1,0 +1,40 @@
+<button class="flex flex-col items-center view-home">
+    <img class="w-7" src="Public/assets/bx-home-smile.svg" alt="">
+    <span class="text-white text-sm">Inicio</span>
+</button>
+
+<button class="flex flex-col items-center view-products">
+    <img  class="w-7" src="Public/assets/bx-package-bar.svg" alt="">
+    <span class="text-white text-sm">Productos</span>
+</button>
+
+<button class="flex flex-col items-center view-scan">
+    <img class="w-7" src="Public/assets/bx-qr-scan-bar.svg" alt="">
+    <span class="text-white text-sm">Escaneo</span>
+</button>
+
+<button class="flex flex-col items-center view-profile">
+    <img class="w-7" src="Public/assets/bx-user-circle-bar.svg" alt="">
+    <span class="text-white text-sm">Configuración</span>
+</button>
+
+
+<script>  /* partial view para la funcionalidad de botones!!! */ 
+    document.querySelector('.view-home').addEventListener('click',function(){
+    loadPartialView('home-inventory',document.querySelector('.init'), false);
+    })
+    
+    document.querySelector('.view-products').addEventListener('click',function(){
+    loadPartialView('products',document.querySelector('.init'), false);
+    })
+
+    document.querySelector('.view-scan').addEventListener('click',function(){
+    loadPartialView('qr-scan',document.querySelector('.init'), false);
+    })
+
+    document.querySelector('.view-profile').addEventListener('click',function(){
+    loadPartialView('setting',document.querySelector('.init'), false);
+    })
+
+    
+</script>

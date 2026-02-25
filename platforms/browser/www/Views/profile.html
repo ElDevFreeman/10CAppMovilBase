@@ -1,0 +1,194 @@
+<link rel="stylesheet" href="/www/Public/css/tailstyle.css">
+
+<div class="flex flex-col w-[90%] gap-10 m-auto mt-10">
+    <div class="flex gap-2 view-back">
+        <button><img src="Public/assets/bx-arrow-back.svg" alt=""></button>
+        <h3 class="font-bold">Atrás</h3>
+    </div>
+
+    <div class="w-[85%] m-auto flex flex-col gap-7">
+        <div class="flex gap-5 justify-between items-end">
+            <div class="gap-1 flex flex-col">
+                <h3 class="text-fc2 font-bold text-3xl">Cuenta</h3>
+                <div class="flex-grow border-t border-fc3"></div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <div class="p-2 bg-[#EEF2FF] rounded-md m-auto">
+                <img class="w-16" src="Public/assets/bx-user.svg" alt="">
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-12">
+            <form id="profile-form" class="flex flex-col gap-5 m-0">
+                <div>
+                    <span class="view-see-products font-medium text-[#888888]">Nombre Completo</span>
+                    <input id="full-name" type="text" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none" onclick="hideNavBar()">
+                </div>
+                <div>
+                    <span class="view-see-products font-medium text-[#888888]">Correo Electrónico</span>
+                    <input id="email-address" type="text" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none" readonly>
+                </div>
+                <div>
+                    <span class="view-see-products font-medium text-[#888888]">Contraseña Actual</span>
+                    <input id="current-password" type="password" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none" onclick="hideNavBar()">
+                </div>
+                <div>
+                    <span class="view-see-products font-medium text-[#888888]">Contraseña Nueva</span>
+                    <input id="new-password" type="password" class="w-full p-2 bg-[#EEF2FF] rounded-lg focus:outline-none" onclick="hideNavBar()">
+                </div>
+            </form>
+            <button id="save-button" class="w-full rounded-md bg-fc3 text-white p-3 font-extrabold">Guardar y Continuar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+firebase.auth().onAuthStateChanged(function(user) {
+    if (user) {
+        const userDocRef = db.collection('Usuarios').doc(user.uid);
+        userDocRef.get().then((doc) => {
+            if (doc.exists) {
+                const data = doc.data();
+                document.getElementById('full-name').value = data.fullName || '';
+                document.getElementById('email-address').value = user.email;
+            } else {
+                console.log('No such document!');
+            }
+        }).catch((error) => {
+            console.error('Error getting document:', error);
+        });
+    } else {
+        console.log('No user is signed in.');
+    }
+});
+
+document.querySelector('.view-back').addEventListener('click', function() {
+    loadPartialView('setting', document.querySelector('.init'), false);
+});
+
+document.getElementById('save-button').addEventListener('click', function() {
+    const user = firebase.auth().currentUser;
+    const newPassword = document.getElementById('new-password').value;
+    const currentPassword = document.getElementById('current-password').value;
+    const fullName = document.getElementById('full-name').value;
+
+    if (user) {
+        if (!newPassword && !currentPassword && !fullName) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'No hay cambios',
+                text: 'No se ha realizado ningún cambio.',
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: '¿Estás seguro?',
+            text: '¿Quieres cambiar los datos?',
+            icon: 'warning',
+            iconColor: '#6A5ACD',
+            width: '300px',
+            showCancelButton: true,
+            confirmButtonColor: '#6A5ACD',
+            cancelButtonColor: '#333333',
+            confirmButtonText: 'Sí, cambiar',
+            cancelButtonText: 'Cancelar',
+            customClass:{
+                title:'text-2xl',
+                text:'text-md'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Cambiando datos...',
+                    allowOutsideClick: false,
+                    width: '280px',
+                    color: '#000',
+                    customClass: {
+                        title: 'text-2xl',
+                        loader: 'border-y-[#6A5ACD] border-x-transparent'
+                    },
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                const credential = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+                user.reauthenticateWithCredential(credential).then(function() {
+                    const promises = [];
+
+                    if (fullName) {
+                        promises.push(user.updateProfile({
+                            displayName: fullName
+                        }).then(function() {
+                            const userDocRef = db.collection('Usuarios').doc(user.uid);
+                            return userDocRef.update({
+                                fullName: fullName
+                            });
+                        }));
+                    }
+
+                    if (newPassword) {
+                        promises.push(user.updatePassword(newPassword));
+                    }
+
+                    Promise.all(promises).then(() => {
+                        Swal.fire({
+                            icon: 'success',
+                            iconColor: '#6A5ACD',
+                            title: 'Datos actualizados',
+                            text: 'Los datos se han actualizado correctamente.',
+                            width: '300px',
+                            customClass:{
+                              title: 'text-2xl',  
+                              text: 'text-md'  
+                            },
+                        }).then(() => {
+                            // Actualizar la vista sin cambiar a home-inventory
+                            document.getElementById('full-name').value = fullName;
+                            document.getElementById('new-password').value = '';
+                            document.getElementById('current-password').value = '';
+                        });
+                    }).catch((error) => {
+                        Swal.fire({
+                            icon: 'error',
+                            iconColor: '#333333',
+                            width: '300px',
+                            title: 'Error',
+                            text: 'Ocurrió un error al actualizar los datos.',
+                            customClass: {
+                                title: 'text-2xl',
+                                text: 'text-md'
+                            }
+                        });
+                        console.error('Error al actualizar los datos:', error);
+                    });
+                }).catch(function(error) {
+                    if (error.code === 'auth/too-many-requests') {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Demasiadas solicitudes',
+                            text: 'Debido a actividad inusual, hemos bloqueado las solicitudes desde este dispositivo. Inténtalo de nuevo más tarde o solicita un correo electrónico de verificación.',
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            iconColor: '#333333',
+                            width: '300px',
+                            title: 'Error',
+                            text: 'Error al autenticar. Por favor, revisa los datos.',
+                            customClass: {
+                                title: 'text-2xl',
+                                text: 'text-md'
+                            }
+                        });
+                    }
+                    console.error('Error al volver a autenticar:', error);
+                });
+            }
+        });
+    }
+});
+</script>
